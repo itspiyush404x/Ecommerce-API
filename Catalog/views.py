@@ -15,9 +15,8 @@ from rest_framework.decorators import permission_classes
 
 # # Local Application / Custom Imports
     # from decorators import rate_limit_fixed_window, rate_limit_sliding_window
-from Catalog.models import Product, Category, Brand
+from Catalog.models import Product, Category, Brand, ProductVariant
 from Catalog.Utils.validation import valid_cart, valid_product
-from .serializers import   CategoryWriteSerializer
 from .serializers import (
     ProductListSerializer,
     ProductDetailSerializer,
@@ -27,7 +26,9 @@ from .serializers import (
     CategoryDetailSerializer,
     BrandMiniSerializer,
     BrandWriteSerializer,
-    BrandDetailSerializer
+    BrandDetailSerializer,
+    ProductVariantSerializer,
+    ProductVariantWriteSerializer
 )
 
 
@@ -79,7 +80,6 @@ class ProductListCreate(APIView):
             status=status.HTTP_400_BAD_REQUEST
         )
 
-
 class ProductDetail(APIView):
 
     def get_permissions(self):
@@ -108,6 +108,7 @@ class ProductDetail(APIView):
 
         return Response(
             serializer.data,
+            status=status.HTTP_200_OK
         )
 
     def patch(self, request, slug):
@@ -129,7 +130,8 @@ class ProductDetail(APIView):
         if serializer.is_valid():
             serializer.save()
             return Response(
-                serializer.data
+                serializer.data,
+                status=status.HTTP_200_OK
             )
         
         return Response(
@@ -154,6 +156,139 @@ class ProductDetail(APIView):
         return Response(
             status=status.HTTP_204_NO_CONTENT
         )
+
+
+# ---------------------------------------------------------------------
+# VARIANT
+# ---------------------------------------------------------------------
+class VariantListCreate(APIView):
+
+    def get_permissions(self):
+        if self.request.method == "GET":
+            return [AllowAny()]
+        elif self.request.method == "POST":
+            return [IsAdminUser()]
+
+        return [IsAdminUser()]
+
+    def get_product(self, slug):
+        try:
+            return Product.objects.prefetch_related('variants', 'variants__attributes__attribute', 'variants__attributes__attribute_value').get(slug=slug)
+        except Product.DoesNotExist:
+            return None
+
+    def get(self, request, slug):
+        product = self.get_product(slug=slug)
+        if product is None:
+            return Response(
+                {"error": "Product not found"},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        variants = product.variants.all()
+
+        paginator = PageNumberPagination()
+
+        paginator.page_size = 10
+
+        page = paginator.paginate_queryset(variants, request)
+
+        serializer = ProductVariantSerializer(page, many=True)
+
+        return paginator.get_paginated_response(serializer.data)
+
+    
+    def post(self, request, slug):
+        product = self.get_product(slug)
+        if product is None:
+            return Response({"error": "Product not found"}, status=status.HTTP_404_NOT_FOUND)
+
+        serializer = ProductVariantWriteSerializer(data=request.data, context={"product": product})
+        if serializer.is_valid():
+            variant = serializer.save()
+            variant.refresh_from_db()          # name was updated in the database
+            return Response(ProductVariantSerializer(variant).data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+class VariantDetail(APIView):
+
+    def get_permissions(self):
+        if self.request.method == "GET":
+            return [AllowAny()]
+        elif self.request.method == "POST":
+            return [IsAdminUser()]
+
+        return [IsAdminUser()]
+
+    def get_variant(self, pk):
+        try:
+            return ProductVariant.objects.prefetch_related('attributes__attribute', 'attributes__attribute_value').get(pk=pk)
+        except ProductVariant.DoesNotExist:
+            return None
+
+
+    def get(self, request, pk):
+        variant = self.get_variant(pk=pk)
+        if variant is None:
+            Response({"Error":"Variant does not exist!"}, status=status.HTTP_404_NOT_FOUND)
+
+        serializer = ProductVariantSerializer(variant)
+
+        return Response(
+            serializer.data,
+            status=status.HTTP_200_OK
+        )
+
+    def patch(self, request, pk):
+        variant = self.get_variant(pk=pk)
+        if variant is None:
+            Response({"Error":"Variant does not exist!"}, status=status.HTTP_404_NOT_FOUND)
+
+        serializer = ProductVariantWriteSerializer(
+            variant,
+            data=request.data,
+            partial=True,
+            context={"product":variant.product}
+        )
+
+        if serializer.is_valid():
+            variant = serializer.save()
+            variant.refresh_from_db()
+        
+            return Response(
+                ProductVariantSerializer(variant).data,
+                status=status.HTTP_200_OK
+            )
+        
+        return Response(
+            serializer.errors,
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+
+    def delete(self, request, pk):
+        variant = self.get_variant(pk=pk)
+        if variant is None:
+            Response({"Error":"Variant does not exist!"}, status=status.HTTP_404_NOT_FOUND)
+
+        variant.delete()
+
+        return Response(
+            status=status.HTTP_204_NO_CONTENT
+        )
+
+
+    
+
+
+        
+
+
+
+        
+        
+
+
 
 
 

@@ -11,7 +11,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 
 
 
-def InitUsers():
+def InitUsers() -> object(user, admin):
     # create user and admin
     user = User.objects.create(
         username='user',
@@ -78,13 +78,11 @@ def InitProducts():
     dell, nike = InitBrands()
 
     product1 = Product.objects.create(
-        name='Dell latidue 7390',
+        name='Dell latitude 7390',
         description='Dell notebook size best laptop',
         is_active=True,
         category=elec, 
         brand=dell,
-        base_price=35000,
-        discount_price=27000
     )
 
     product2 = Product.objects.create(
@@ -93,8 +91,6 @@ def InitProducts():
         is_active=True,
         category=sport, 
         brand=nike,
-        base_price=35000,
-        discount_price=27000
     )
 
     return product1, product2

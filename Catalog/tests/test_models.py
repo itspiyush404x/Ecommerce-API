@@ -22,18 +22,14 @@ class TestProductVariantModel(TestCase):
         self.large = AttributeValue.objects.create(attribute=self.size, value="Large")
         self.variant = ProductVariant.objects.create(
             product=self.product,
-            # name='',
-            price=27000,
+            MRP_price=35000,
+            selling_price=27000,
             stock_quantity=10,
             is_active=True
         )
 
     def test_variant_name_defaults_to_product(self):
         self.assertEqual(self.variant.name, self.product.name)
-
-        # print('-'*50)
-        # print(self.variant.name, self.product.name)
-        # print('-'*50)
 
     def test_variant_name_updates_when_attribute_added(self):
         VariantAttributeValue.objects.create(variant=self.variant, attribute=self.colour, attribute_value=self.red)
@@ -62,6 +58,15 @@ class TestProductVariantModel(TestCase):
             attribute=self.colour,
             attribute_value=blue
         )
+
+    def test_MRP_price_cannot_less_than_selling_price(self):
+        self.variant.selling_price = 45000
+
+        self.assertRaises(
+            IntegrityError,
+            self.variant.save,
+        )
+
 
 
 

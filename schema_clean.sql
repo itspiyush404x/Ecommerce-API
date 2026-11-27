@@ -6,7 +6,7 @@ CREATE TABLE "Catalog_attributevalue" ("id" integer NOT NULL PRIMARY KEY AUTOINC
 
 CREATE TABLE "Catalog_category" ("id" integer NOT NULL PRIMARY KEY AUTOINCREMENT, "name" varchar(100) NOT NULL UNIQUE, "slug" varchar(200) NOT NULL UNIQUE, "description" text NOT NULL, "is_active" boolean NOT NULL, "created_at" datetime NOT NULL, "updated_at" datetime NOT NULL, "parent_id" bigint NULL REFERENCES "Catalog_category" ("id"));
 
-CREATE TABLE "Catalog_product" ("id" integer NOT NULL PRIMARY KEY AUTOINCREMENT, "name" varchar(250) NOT NULL UNIQUE, "slug" varchar(200) NOT NULL UNIQUE, "description" text NOT NULL, "base_price" decimal NOT NULL, "discount_price" decimal NOT NULL, "is_active" boolean NOT NULL, "created_at" datetime NOT NULL, "updated_at" datetime NOT NULL, "brand_id" bigint NULL REFERENCES "Catalog_brand" ("id"), "category_id" bigint NULL REFERENCES "Catalog_category" ("id"));
+CREATE TABLE "Catalog_product" ("id" integer NOT NULL PRIMARY KEY AUTOINCREMENT, "name" varchar(250) NOT NULL UNIQUE, "slug" varchar(200) NOT NULL UNIQUE, "description" text NOT NULL, "is_active" boolean NOT NULL, "created_at" datetime NOT NULL, "updated_at" datetime NOT NULL, "brand_id" bigint NULL REFERENCES "Catalog_brand" ("id"), "category_id" bigint NULL REFERENCES "Catalog_category" ("id"));
 
 CREATE TABLE "Catalog_productimage" ("id" integer NOT NULL PRIMARY KEY AUTOINCREMENT, "url" varchar(100) NOT NULL, "display_order" integer NOT NULL CHECK ("display_order" >= 0), "created_at" datetime NOT NULL, "product_id" bigint NOT NULL REFERENCES "Catalog_product" ("id"));
 
@@ -28,7 +28,7 @@ CREATE TABLE "token_blacklist_outstandingtoken" ("id" integer NOT NULL PRIMARY K
 
 CREATE TABLE "user_address" ("id" integer NOT NULL PRIMARY KEY AUTOINCREMENT, "name" varchar(100) NOT NULL, "phone" varchar(15) NOT NULL, "city" varchar(100) NOT NULL, "state" varchar(100) NOT NULL, "postal_code" varchar(20) NOT NULL, "country" varchar(100) NOT NULL, "is_default" boolean NOT NULL, "created_at" datetime NOT NULL, "updated_at" datetime NOT NULL, "user_id" bigint NOT NULL REFERENCES "user_user" ("id"), "address" text NOT NULL);
 
-CREATE TABLE "Catalog_productvariant" ("id" integer NOT NULL PRIMARY KEY AUTOINCREMENT, "price" decimal NOT NULL, "is_active" boolean NOT NULL, "created_at" datetime NOT NULL, "updated_at" datetime NOT NULL, "product_id" bigint NULL REFERENCES "Catalog_product" ("id"), "stock_quantity" integer NOT NULL CHECK ("stock_quantity" >= 0), "name" varchar(250) NULL);
-
 CREATE TABLE "user_user" ("id" integer NOT NULL PRIMARY KEY AUTOINCREMENT, "password" varchar(128) NOT NULL, "last_login" datetime NULL, "is_superuser" boolean NOT NULL, "username" varchar(150) NOT NULL UNIQUE, "first_name" varchar(150) NOT NULL, "last_name" varchar(150) NOT NULL, "is_staff" boolean NOT NULL, "is_active" boolean NOT NULL, "date_joined" datetime NOT NULL, "email" varchar(254) NOT NULL UNIQUE, "phone" varchar(15) NULL);
+
+CREATE TABLE "Catalog_productvariant" ("id" integer NOT NULL PRIMARY KEY AUTOINCREMENT, "name" varchar(250) NULL, "is_active" boolean NOT NULL, "created_at" datetime NOT NULL, "updated_at" datetime NOT NULL, "stock_quantity" integer NOT NULL CHECK ("stock_quantity" >= 0), "MRP_price" decimal NOT NULL, "selling_price" decimal NOT NULL, "product_id" bigint NOT NULL REFERENCES "Catalog_product" ("id"));
 
