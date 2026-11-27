@@ -230,7 +230,7 @@ class VariantDetail(APIView):
     def get(self, request, pk):
         variant = self.get_variant(pk=pk)
         if variant is None:
-            Response({"Error":"Variant does not exist!"}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"Error":"Variant does not exist!"}, status=status.HTTP_404_NOT_FOUND)
 
         serializer = ProductVariantSerializer(variant)
 
@@ -242,7 +242,7 @@ class VariantDetail(APIView):
     def patch(self, request, pk):
         variant = self.get_variant(pk=pk)
         if variant is None:
-            Response({"Error":"Variant does not exist!"}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"Error":"Variant does not exist!"}, status=status.HTTP_404_NOT_FOUND)
 
         serializer = ProductVariantWriteSerializer(
             variant,
@@ -269,8 +269,11 @@ class VariantDetail(APIView):
     def delete(self, request, pk):
         variant = self.get_variant(pk=pk)
         if variant is None:
-            Response({"Error":"Variant does not exist!"}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"Error":"Variant does not exist!"}, status=status.HTTP_404_NOT_FOUND)
 
+        if variant.product.variants.count() < 2:
+            return Response({"Error":"Last Variant of a Product cannot be deleted!"}, status=status.HTTP_400_BAD_REQUEST)
+ 
         variant.delete()
 
         return Response(

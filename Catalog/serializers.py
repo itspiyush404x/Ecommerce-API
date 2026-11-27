@@ -120,11 +120,11 @@ class ProductVariantWriteSerializer(serializers.ModelSerializer):
         ids = list(set(ids))
         values = AttributeValue.objects.filter(pk__in=ids)
         if values.count() != len(ids):
-            return serializers.ValidationError("One or More Attribute values does not exits")
+            raise serializers.ValidationError("One or More Attribute values does not exits")
         
         attribute_ids = [v.attribute for v in values]
         if len(attribute_ids) != len(set(attribute_ids)):
-            return serializers.ValidationError("A variant can have only one value per attribute.")
+            raise serializers.ValidationError("A variant can have only one value per attribute.")
         
         return ids
 
@@ -133,19 +133,19 @@ class ProductVariantWriteSerializer(serializers.ModelSerializer):
         selling_price = data.get("selling_price", getattr(self.instance, "selling_price", None))
 
         if MRP_price is not None and selling_price is not None and MRP_price < selling_price:
-            serializers.ValidationError("selling price can't be greater than MRP")
+            raise serializers.ValidationError("selling price can't be greater than MRP")
         
 
         # check for existing variants with same combination for attribute values
         if self.instance is None or "attribute_values_ids" in data:
-            new_set = set(data.get("attribute_value_ids", []))
+            new_set = set(data.get("attribute_values_ids", []))
             product = self.context["product"]
-            other_variants = product.variants.prefetch_related("attributes")
+            other_variants = product.variants.prefetch_related("attributes").all()
             if self.instance is not None:
                 other_variants = other_variants.exclude(pk=self.instance.pk)
             for other_variant in other_variants:
-                if {a.attribute_value for a in other_variant.attributes.all()} == new_set:
-                    serializers.ValidationError("A variant with these attributes already exists for this product.")
+                if {a.attribute_value_id for a in other_variant.attributes.all()} == new_set:
+                    raise serializers.ValidationError("A variant with these attributes already exists for this product.")
         
         return data
 
