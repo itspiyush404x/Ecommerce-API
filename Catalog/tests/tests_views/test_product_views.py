@@ -479,7 +479,8 @@ class TestVariantDetailViews(APITestCase):
 
         response = self.client.delete(self.url)
 
-        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(self.product1.variants.count(), 1)
 
     def test_admin_can_delete_variant_DELETE(self):
         variant2 = ProductVariant.objects.create(product=self.product1, is_active=True, MRP_price=35000, selling_price=23000, stock_quantity=12)

@@ -11,7 +11,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 
 
 
-def InitUsers() -> object(user, admin):
+def InitUsers():
     # create user and admin
     user = User.objects.create(
         username='user',

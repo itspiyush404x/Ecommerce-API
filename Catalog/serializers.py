@@ -250,10 +250,10 @@ class ProductWriteSerializer(serializers.ModelSerializer):
             "stock_quantity"
         ]
 
-    MRP_price = serializers.IntegerField(write_only=True, required=True, min_value=0)
-    selling_price = serializers.IntegerField(write_only=True, required=True, min_value=0)
+    MRP_price = serializers.DecimalField(write_only=True, required=True, min_value=0)
+    selling_price = serializers.DecimalField(write_only=True, required=True, min_value=0)
     stock_quantity = serializers.IntegerField(write_only=True, required=False, min_value=0, default=0)
-
+    
     def create(self, validated_data):
         MRP_price = validated_data.pop('MRP_price')
         selling_price = validated_data.pop('selling_price')
@@ -268,6 +268,11 @@ class ProductWriteSerializer(serializers.ModelSerializer):
         )
 
         return product
+
+    
+
+
+        
 
     
 
