@@ -402,7 +402,6 @@ class TestVariantDetailViews(APITestCase):
     def test_variant_detail_with_unknown_variant_id_GET(self):
         response = self.client.get(self.url404)
 
-        print(f"\n\n{response.data}\n\n")
         self.assertEqual(response.status_code, 404)
     
 
