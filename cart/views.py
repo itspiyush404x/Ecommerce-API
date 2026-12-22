@@ -31,7 +31,10 @@ class CartItemUpdateDeleteView(APIView):
 
     def get_objects(self, request, pk):
         try:
-            return CartItem.objects.get(pk=pk)
+            cart, created = Cart.objects.get_or_create(user=request.user)
+            if created is True:
+                raise CartItem.DoesNotExist
+            return cart.items.get(pk=pk)
         except CartItem.DoesNotExist:
             return None
 

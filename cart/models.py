@@ -1,4 +1,6 @@
 from django.db import models
+from django.core.validators import MinValueValidator
+from decimal import Decimal
 
 # Create your models here.
 class Cart(models.Model):
@@ -23,8 +25,10 @@ class CartItem(models.Model):
         'Catalog.ProductVariant',
         on_delete=models.CASCADE,
     
-    )
-    price = models.DecimalField(max_digits=30, decimal_places=2, editable=False)
+    ) 
+    
+    price = models.DecimalField(max_digits=30, decimal_places=2, validators=[MinValueValidator(Decimal('0.00'))])
+
     quantity = models.PositiveIntegerField(default=1)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -34,6 +38,9 @@ class CartItem(models.Model):
 
     def save(self, *args, **kwargs):
         # Update the price to match the product variant's price
-        self.price = self.product_variant.price
+        self.price = self.product_variant.selling_price
         super().save(*args, **kwargs)
+
+
+
 
